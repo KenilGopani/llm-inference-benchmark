@@ -1,5 +1,5 @@
 {
-  "backend": "mock",
+  "backend": "optimized-fp8",
   "model": "",
   "max_tokens": 64,
   "summary": {

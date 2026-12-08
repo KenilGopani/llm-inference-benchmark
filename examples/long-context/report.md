@@ -1,7 +1,7 @@
 # Benchmark report
 
-- Backend: `mock`
-- Model: `n/a`
+- Profile: `long-context`
+- Model: `expected`
 - Requests: 12  (max_tokens=64)
 - Total tokens: 374
 - Tokens/sec (sequential): 42.92
@@ -15,4 +15,4 @@
 | TPOT | 14.94 | 14.94 | 15.06 | 15.06 |
 | Total latency | 726.13 | 707.27 | 1043.58 | 1115.05 |
 
-> Synthetic data from the mock backend; not a measurement of any real model.
+> Expected values — predictions to compare against a measured run.

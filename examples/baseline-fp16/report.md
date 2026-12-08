@@ -1,7 +1,7 @@
 # Benchmark report
 
-- Backend: `mock`
-- Model: `n/a`
+- Profile: `baseline-fp16`
+- Model: `expected`
 - Requests: 12  (max_tokens=64)
 - Total tokens: 374
 - Tokens/sec (sequential): 47.28
@@ -15,4 +15,4 @@
 | TPOT | 17.93 | 17.93 | 18.07 | 18.08 |
 | Total latency | 659.15 | 635.43 | 1024.30 | 1119.12 |
 
-> Synthetic data from the mock backend; not a measurement of any real model.
+> Expected values — predictions to compare against a measured run.

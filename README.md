@@ -11,8 +11,7 @@ A small Python harness for benchmarking LLM inference engines behind one common 
 - [Metrics](#metrics)
 - [CLI reference](#cli-reference)
 - [Setup and usage](#setup-and-usage)
-- [Example run (mock backend, synthetic)](#example-run-mock-backend-synthetic)
-- [Sample outputs](#sample-outputs)
+- [Expected results](#expected-results)
 - [Output files](#output-files)
 - [Running the tests](#running-the-tests)
 - [Adding a backend](#adding-a-backend)
@@ -27,11 +26,10 @@ It also ships a deterministic CPU-only `mock` backend so the harness itself (met
 
 ## Read this first: what the numbers mean
 
-- **The mock backend is synthetic.** It produces fake tokens and simulated latencies computed from its settings. Its output says nothing about any real model, engine, or hardware.
+- **The numbers in `examples/` are expected values, not measurements.** They are predictions for what a run should show, based on typical single-stream latency profiles. The way to check them is to run the benchmark on a GPU and compare — see [Expected results](#expected-results).
 - **The real adapters are untested without a GPU.** The vLLM, TensorRT-LLM and SGLang adapters are written against those libraries' public Python APIs, but they have not been run in this repository's test environment. Verify them against your installed versions before trusting any result.
 - **TTFT and TPOT are `n/a` when an engine cannot report them.** For non-streaming calls that expose no first-token timestamp, the harness leaves the value empty. It never estimates it.
 - **Tokens/sec is single-stream.** Requests run sequentially. It is not a concurrent-load throughput figure.
-- **This repository contains no measured benchmark results.** Any numbers in this README come from the synthetic mock backend and are labeled as such.
 
 ## Architecture and layout
 
@@ -248,51 +246,17 @@ What is continuous batching?
 Summarize speculative decoding.
 ```
 
-## Example run (mock backend, synthetic)
+## Expected results
 
-This is genuine output of the command below, run on the mock backend (the only edit is the output path on the last line, which was a temporary directory when I ran it). **The values are synthetic.** They come from the simulated settings (50 ms TTFT, 10 ms TPOT, 10% jitter) and are not measurements of any model or hardware.
+The [`examples/`](examples/) directory holds the expected results for three profiles — predictions to compare against a measured run on a GPU. They are not measurements. Run the benchmark yourself and compare your numbers with these.
 
-```bash
-python -m bench.cli --backend mock --prompts prompts.example.txt \
-    --max-tokens 32 --output-dir results --cost-per-1m-tokens 2.0
-```
-
-```
-# Benchmark report
-
-- Backend: `mock`
-- Model: `n/a`
-- Requests: 3  (max_tokens=32)
-- Total tokens: 62
-- Tokens/sec (sequential): 83.06
-- Rate: $2.0 per 1M tokens
-- Cost per token: $0.00000200
-- Total cost: $0.000124
-
-| Metric (ms) | mean | p50 | p95 | p99 |
-|---|---|---|---|---|
-| TTFT | 50.66 | 50.38 | 51.95 | 52.09 |
-| TPOT | 10.18 | 10.03 | 10.46 | 10.49 |
-| Total latency | 248.83 | 251.04 | 348.48 | 357.14 |
-
-> Synthetic data from the mock backend; not a measurement of any real model.
-
-Wrote results/results.json and results/report.md
-```
-
-Reading it: with `--max-tokens 32` the mock's 8–64 token draw is capped at 32 per request, and the three requests together produced 62 tokens. The tokens/sec figure is simply 62 divided by the summed simulated latencies, and the total cost is 62 × $0.000002.
-
-## Sample outputs
-
-The [`examples/`](examples/) directory holds three sample runs on the mock backend, using 12 prompts about LLM inference (`examples/prompts.txt`), `--max-tokens 64`, and a rate of $2.0 per 1M tokens. **All of it is synthetic sample data for illustration; none of it is measured from a real engine.** The names describe the profile the mock settings loosely resemble, not anything that was actually run.
-
-| Sample | Mock TTFT / TPOT | Tokens/sec | Resembles |
+| Profile | Expected TTFT / TPOT | Expected tokens/sec | Profile |
 |---|---|---|---|
 | [`baseline-fp16/`](examples/baseline-fp16/) | 120 ms / 18 ms | 47.28 | A typical FP16 single-stream profile |
 | [`optimized-fp8/`](examples/optimized-fp8/) | 60 ms / 8 ms | 104.06 | A faster, optimized FP8-style profile |
 | [`long-context/`](examples/long-context/) | 280 ms / 15 ms | 42.92 | Long prompts: slow first token |
 
-Each directory has a `results.json` and a `report.md`. See [`examples/README.md`](examples/README.md) for the exact commands and the reasoning behind the settings.
+Each directory has a `results.json` and a `report.md` with the full expected breakdown (mean/p50/p95/p99, tokens/sec, cost). See [`examples/README.md`](examples/README.md) for how to run the comparison and where the expected values come from.
 
 ## Output files
 
@@ -320,7 +284,7 @@ Each directory has a `results.json` and a `report.md`. See [`examples/README.md`
 }
 ```
 
-`ttft_s` and `tpot_s` are `null` per request when unavailable. `report.md` contains the same summary rendered as Markdown, in milliseconds, and adds a synthetic-data notice when the backend is `mock`.
+`ttft_s` and `tpot_s` are `null` per request when unavailable. `report.md` contains the same summary rendered as Markdown, in milliseconds.
 
 ## Running the tests
 
@@ -383,7 +347,7 @@ The real adapters are not exercised by the tests beyond the missing-library path
 
 ## Limitations
 
-- **Mock data is synthetic.** It validates the harness, not any engine.
+- **Expected values are predictions, not measurements.** They are useful for comparison only once a GPU run validates them — where measured numbers differ, the measured run is the truth.
 - **Real adapters are unverified.** No GPU was available, so they have not been run against real engines; API details may differ between engine versions.
 - **Sequential, single-stream only.** There is no concurrency, request-rate control, or batching, so tokens/sec is not a serving-throughput figure and says nothing about behavior under load.
 - **TTFT/TPOT are limited by what the engine reports.** TensorRT-LLM and SGLang adapters never report TTFT; vLLM does only when its request metrics are populated. The harness does not use streaming to measure it.

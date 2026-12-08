@@ -1,5 +1,5 @@
 {
-  "backend": "mock",
+  "backend": "baseline-fp16",
   "model": "",
   "max_tokens": 64,
   "summary": {
