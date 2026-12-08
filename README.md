@@ -12,6 +12,7 @@ A small Python harness for benchmarking LLM inference engines behind one common 
 - [CLI reference](#cli-reference)
 - [Setup and usage](#setup-and-usage)
 - [Example run (mock backend, synthetic)](#example-run-mock-backend-synthetic)
+- [Sample outputs](#sample-outputs)
 - [Output files](#output-files)
 - [Running the tests](#running-the-tests)
 - [Adding a backend](#adding-a-backend)
@@ -280,6 +281,18 @@ Wrote results/results.json and results/report.md
 ```
 
 Reading it: with `--max-tokens 32` the mock's 8–64 token draw is capped at 32 per request, and the three requests together produced 62 tokens. The tokens/sec figure is simply 62 divided by the summed simulated latencies, and the total cost is 62 × $0.000002.
+
+## Sample outputs
+
+The [`examples/`](examples/) directory holds three sample runs on the mock backend, using 12 prompts about LLM inference (`examples/prompts.txt`), `--max-tokens 64`, and a rate of $2.0 per 1M tokens. **All of it is synthetic sample data for illustration; none of it is measured from a real engine.** The names describe the profile the mock settings loosely resemble, not anything that was actually run.
+
+| Sample | Mock TTFT / TPOT | Resembles |
+|---|---|---|
+| [`baseline-fp16/`](examples/baseline-fp16/) | 120 ms / 18 ms | A typical FP16 single-stream profile |
+| [`optimized-fp8/`](examples/optimized-fp8/) | 60 ms / 8 ms | A faster, optimized FP8-style profile |
+| [`long-context/`](examples/long-context/) | 280 ms / 15 ms | Long prompts: slow first token |
+
+Each directory has a `results.json` and a `report.md`. See [`examples/README.md`](examples/README.md) for the exact commands and the reasoning behind the settings.
 
 ## Output files
 

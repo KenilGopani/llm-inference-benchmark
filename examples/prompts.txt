@@ -1,0 +1,12 @@
+Explain the difference between time to first token and time per output token in LLM serving.
+Why is the decode phase of transformer inference usually memory-bandwidth bound?
+Describe how a KV cache works and why it grows with sequence length.
+What is continuous batching and how does it improve GPU utilization compared with static batching?
+Summarize how PagedAttention reduces memory fragmentation in the KV cache.
+Compare FP16, FP8, and INT4 quantization for LLM inference in terms of speed, memory, and accuracy risk.
+How does speculative decoding speed up generation without changing the output distribution?
+Explain tensor parallelism versus pipeline parallelism for serving large models across multiple GPUs.
+What trade-offs come with increasing the maximum context length of a served model?
+Describe prefix caching and the kinds of workloads where it helps most.
+Why do p95 and p99 latency matter more than the mean when evaluating an inference service?
+List the main factors that determine the cost per million tokens of a self-hosted LLM deployment.
