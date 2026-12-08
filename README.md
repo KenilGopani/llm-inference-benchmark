@@ -286,11 +286,11 @@ Reading it: with `--max-tokens 32` the mock's 8–64 token draw is capped at 32 
 
 The [`examples/`](examples/) directory holds three sample runs on the mock backend, using 12 prompts about LLM inference (`examples/prompts.txt`), `--max-tokens 64`, and a rate of $2.0 per 1M tokens. **All of it is synthetic sample data for illustration; none of it is measured from a real engine.** The names describe the profile the mock settings loosely resemble, not anything that was actually run.
 
-| Sample | Mock TTFT / TPOT | Resembles |
-|---|---|---|
-| [`baseline-fp16/`](examples/baseline-fp16/) | 120 ms / 18 ms | A typical FP16 single-stream profile |
-| [`optimized-fp8/`](examples/optimized-fp8/) | 60 ms / 8 ms | A faster, optimized FP8-style profile |
-| [`long-context/`](examples/long-context/) | 280 ms / 15 ms | Long prompts: slow first token |
+| Sample | Mock TTFT / TPOT | Tokens/sec | Resembles |
+|---|---|---|---|
+| [`baseline-fp16/`](examples/baseline-fp16/) | 120 ms / 18 ms | 47.28 | A typical FP16 single-stream profile |
+| [`optimized-fp8/`](examples/optimized-fp8/) | 60 ms / 8 ms | 104.06 | A faster, optimized FP8-style profile |
+| [`long-context/`](examples/long-context/) | 280 ms / 15 ms | 42.92 | Long prompts: slow first token |
 
 Each directory has a `results.json` and a `report.md`. See [`examples/README.md`](examples/README.md) for the exact commands and the reasoning behind the settings.
 
